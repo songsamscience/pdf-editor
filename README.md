@@ -1,13 +1,23 @@
-# 송쌤과학 PDF 편집기
+# 송쌤과학 PDF랩
 
-**브라우저 안에서만** 처리되는 PDF 도구 27개를 한 파일(`index.html`)로 만든 사이트. 파일은 서버로 가지 않는다.
+**브라우저 안에서만** 처리되는 PDF 도구 27개를 한 파일(`index.html`)로 만든 사이트(옛 이름: PDF 편집기). 파일은 서버로 가지 않는다. 주소: https://songsamscience.github.io/pdf-editor/
+
+## 2.0.0 (2026-12-26) 새 이름·새 디자인 (바꾸기 전 상태: `archive-v1.3.1-새디자인전/`)
+- **이름·모양**: 「PDF 편집기」 → 「PDF랩」. 송쌤과학 도구 공용 디자인(`05_songsam_ui.css`·`06_songsam_ui.js`, V2.1.0 사본)의 도구 모음형 `.ss-kit`. 밝은·어두운 화면(`ssw-theme`, 도구끼리 함께 쓴다), 글은 모두 해요체. 저장소·주소·저장 이름(`pe.*`)은 그대로.
+- **파일 먼저 넣기**: 홈에 PDF나 사진을 넣으면 그 파일로 할 수 있는 도구만 남고, 누르면 파일을 든 채 열린다. PDF와 사진이 섞이면 한 종류만 남기는 단추를 보인다(`App.takeFiles`).
+- **끝나면 바로 저장**: 실행이 끝나면 한 번 저장한다(하나면 그 파일, 여럿이면 zip). 실행 단추 아래 스위치, `localStorage pdf.autosave`(`App.autoSave`).
+- **포토랩과 주고받기**: 「쪽을 → 사진으로 다듬기」로 고른 쪽(20쪽까지, 150·200·300 dpi)을 PNG로 바꿔 보낸다(`App.openSend`, `#dlg-send`). 포토랩에서 `images-to-pdf`로 온 사진은 「그림 → PDF」가 담고 열린다(`App.receive`). 혼자 열렸을 때 포토랩이 아직 받지 못하는 판이면(`App.photoLabReady`) 빈 탭을 여는 대신 사진으로 저장한다.
+- **껍데기 안 `?embed=1`**: 브랜드·도구 이름·테마 단추를 숨기고 `ss:ready`·`ss:title`·`ss:handoff`·`ss:handoff:ack`를 주고받는다.
+- **설치판 연결**: `window.songsamHost`가 있으면 저장은 `files.save`(「폴더 열기」 포함), 홈 「폴더째 넣기」는 `files.pickFolder`·`list`·`read`, 최근 파일은 `recent.add`. 웹에서는 「설치판」 표시만 보인다.
+- **고친 것**: 휴대폰 결과 화면에서 안내·단추가 카드 밖으로 넘치던 것, 1366×768에서 설정 칸 아래가 잘리던 것. 시험 가운데 원래 실패하던 4건은 부드러운 굴림 때문에 마우스 좌표가 어긋난 것이라 시험 쪽을 고쳤다.
+- 시험: `tools/cases/lab.js`(새 기능 15가지), `tools/outputs.py`(도구 27개 결과 파일을 받아 PyMuPDF로 열어 확인).
 
 ## 1.3.1 (2026-10-05) 여러 결과는 zip 한 번에 (바꾸기 전 상태: `archive-v1.3.0/`)
 - **결과 화면 「zip으로 모두 저장」 띠**(`50_app.js` `renderResult`, CSS `11_preview.css` `.pv-bulk`): 결과가 2개 이상이면 목록 **위**에 「그림 24장을 zip 파일 하나로 · 이름 · 약 크기」와 단추를 둔다. 전에는 아래 「모두 저장 (zip)」만 있어 그림이 많으면 격자 밑으로 밀려 안 보였고, 그림마다 「저장」을 눌러야 했다. 아래 단추·Ctrl+S 도 그대로.
 - **한 개면 그 파일 그대로**: 결과가 하나면 zip 으로 묶지 않는다. 그림 한 장이면 아래 단추가 「그림 저장 (JPG/PNG)」.
 - **zip 이름**: 도구가 `run` 에서 `ctx.zipName` 을 정하면 그 이름(→ `PE.state.resultMeta.zipName`). PDF → 그림은 `원본이름_그림.zip`(그림 추출은 `_추출그림`, PDF 여러 개면 `PDF_날짜_그림.zip`). 나머지 도구는 `zipNameOf('도구이름_날짜')` — 「PDF → 그림」의 화살표는 `_`로, 파일 이름에 못 쓰는 글자는 뺀다.
 - **`makeZip`**(`30_core.js`): JPG·PNG·PDF·zip·docx 는 다시 압축하지 않고 담아(STORE) 수십 장도 금방 묶인다. 묶는 진행률 표시, 대소문자만 다른 이름(`A.jpg`·`a.JPG`)도 겹침 처리, zip 안 파일 시각을 현지 시각으로(JSZip 은 UTC 로 적어 9시간 어긋났다), 실패하면 알림.
-- **빌드 정리**: OneDrive 동기화 충돌로 `src/`에 `…-송쌤과학의 MacBook Pro.js` 사본 10개와 옛 `10_style.css`·`32_ui.js`·`15_style_interaction.css`(10-03 접근성 다듬기 갈래, 배포본에 들어간 적 없음)가 섞여 있었다. 그대로 빌드하면 같은 `const`를 두 번 선언해 뒤 조각이 통째로 멈춘다. 그 파일들은 `onedrive-conflict-2026-10-04/`로 옮기고 두 파일은 배포본(1.3.0)과 같은 것으로 되돌렸다. `build.py`는 이제 `00_이름.css|js|html` 꼴이 아닌 파일을 건너뛰고 알린다.
+- **빌드 정리**: 동기화 충돌로 `src/`에 이름이 겹친 사본 10개와 옛 `10_style.css`·`32_ui.js`·`15_style_interaction.css`(10-03 접근성 다듬기 갈래, 배포본에 들어간 적 없음)가 섞여 있었다. 그대로 빌드하면 같은 `const`를 두 번 선언해 뒤 조각이 통째로 멈춘다. 그 파일들은 `onedrive-conflict-2026-10-04/`로 옮기고 두 파일은 배포본(1.3.0)과 같은 것으로 되돌렸다. `build.py`는 이제 `00_이름.css|js|html` 꼴이 아닌 파일을 건너뛰고 알린다.
 - 시험: `tools/cases/zipsave.js`.
 
 ## 1.3.0 (2026-10-04) 결과 비교·미리 확인 (바꾸기 전 상태: `archive-v1.2.1/`)
@@ -47,6 +57,7 @@
 
 ## 구조
 - `src/` 조각 → `python build.py` → `index.html` (배포본, 직접 고치지 말 것. 윈도우에서도 LF로 씀)
+  - `05_songsam_ui.css`·`06_songsam_ui.js` 공용 디자인·연결 사본(고치지 않는다. `build.py`가 CSS를 `@layer songsam`으로 감싸 도구 스타일이 이긴다)
   - `00_head.html` CDN 라이브러리 · `10_style.css` 공통 스타일 · `11_*.css` 기능별 스타일 · `20_shell.html` 머리·대화상자
   - `30_core.js` 공통(파일 저장소, pdf.js·pdf-lib 열기, 한글 글꼴, 진행 표시)
   - `31_stage.js` 한 쪽 편집 무대(편집·서명·자르기·가리기·양식 만들기가 공유). 그림 바이트는 `st.assets`에 두고 되돌리기 스냅숏에는 넣지 않는다
@@ -63,15 +74,15 @@
   - `50_app.js` 홈 → 도구 → 결과 화면 흐름
 - 기능별 CSS 클래스는 접두어를 나눠 쓴다(결과 보기 `pv-`, 쪽 번호 미리보기 `lp-`, 학생별 `stu-`, 설정 기억 `rem-`, 글 뽑기 `tex-`, QR `qr-`, OCR 시험 인식 `ocr-`, 그림→PDF 미리 보기 `ipv-`, PDF→그림 미리 보기 `jpv-`, 합치기 미리 보기 `mg-`). 같은 이름을 두 파일에서 정의하면 서로 섞인다 — `.cmp`·`.col`(PDF 비교 도구)처럼 짧은 이름은 특히 조심.
 
-## 화면 체계 (2026-10 개편)
-- 푸른색 단일 체계: 토큰은 `10_style.css` 맨 위 `:root`(파랑 명도 단계·역할 색·갈래 색·형태). 교실 도우미의 「진한 소개 판 + 흰 작업 판」을 재해석했다.
-- 홈: `.hero` = `.story`(남색 소개 판, 비스듬한 `.preview` 카드) + `.setup`(흰 판: 빠른 칩·큰 검색·화살표 CTA). 아래 `#tools`(갈래 `.cat-nav` 고정 띠 + `.cat` 격자). 검색은 입력 밑 `.search-results`와 격자 흐리기(`#tools` 안만)를 함께 한다.
-- 도구 화면: 머리에 같은 갈래 전환 칩(`.tool-switch` → `App.switchTo`, 호환 파일은 가져감). 옵션 판 머리는 eyebrow `OPTIONS` + `b` 제목(`ctx.setPanelTitle`). 실행 단추는 `span.label` + 화살표(`ctx.setRunLabel`). `ctx.setRunEnabled(on, why)`의 둘째 인자는 실행 단추 위 `.run-hint`에, `ctx.showError(html)`은 `.note.err`에 보인다. 예상 용량은 그 위 따로 둔 칸(`setMeta`로 지워지지 않음). ≤900px 에서는 `.panel`이 화면 아래 고정 독(`.panel.open` 이 몸통 펼침, 높이는 `--dock-h`).
+## 화면 체계 (2026-12 개편)
+- 토큰은 공용 `--ss-*`. 도구 조각이 쓰던 옛 이름(`--ink`·`--card`·`--accent` …)은 `10_style.css` 맨 위에서 공용 토큰으로 잇는다. 큰 보기 `.pv`는 밝은 화면에서도 어두운 바탕을 쓴다.
+- 홈: `.ss-kit__hero`(큰 제목 + 찾기 `#home-search` + 갈래 칩 `.home-chips`) → `.home-drop`(파일 먼저 넣기) → `.quick-row`(최근 쓴 도구) → 갈래별 `button.ss-toolcard.card[data-id]`. 갈래 칩은 찾기와 함께 쓰이지 않는다(찾는 동안은 모든 갈래에서 찾는다).
+- 도구 화면: 머리에 같은 갈래 전환 칩(`.tool-switch` → `App.switchTo`, 호환 파일은 가져감). 왼쪽 설정 칸(`.panel`, 340px, 900px 이하는 아래 서랍)의 제목은 `ctx.setPanelTitle`. 실행 단추는 `span.label` + 화살표(`ctx.setRunLabel`). `ctx.setRunEnabled(on, why)`의 둘째 인자는 실행 단추 위 `.run-hint`에, `ctx.showError(html)`은 `.note.err`에 보인다. 예상 용량은 그 위 따로 둔 칸(`setMeta`로 지워지지 않음). ≤900px 에서는 `.panel`이 화면 아래 고정 독(`.panel.open` 이 몸통 펼침, 높이는 `--dock-h`).
 - 옵션 2단: 자주 쓰는 것은 위, 나머지는 `PE.ui.adv('제목', ...)`(details) 안에.
 - 무대: 되돌리기·비우기는 `st.navExtra`(아래 줄 오른쪽), 편집 도구의 새 요소 스타일은 `.stage-sub`(도구 줄 아래), 도장은 도구 줄 팝오버 `.stamp-pop`. 글쇠 `st.keyModes`(V·T·E·H·P·R·O·L·A·W…), `+`/`-`/`0` 확대, Ctrl+휠.
+- `D`는 화면 테마를 바꾸지만, 가리기 도구에서는 원래대로 「가리기」 고르기다(`App`이 공용 단축키보다 먼저 받는다).
 - 전역 글쇠: `/` 도구 찾기(`#dlg-finder`), `Ctrl+O` 파일 열기, `Ctrl+V` 붙여넣기, `Ctrl+Enter` 실행, 결과 화면 `Ctrl+S` 저장·`Ctrl+P` 인쇄. 페이지 어디에 끌어 놓아도 `.drop-veil`이 받는다.
-- 결과 화면: 남색 띠(`.result-top`) + 흰 몸통, 결과 줄마다 썸네일·미리 보기·인쇄·이름 고치기. 「이어서 하기」는 `NEXT_OF` 추천 4개 + 접힌 나머지. 실행한 도구는 `localStorage pe.recent`, 머리글·바닥글은 `pe.hf`에 기억한다.
-- 개발 서버: `.claude/launch.json`의 `pdf-editor`(맥, 8832) · `pdf-editor-win`(윈도우, 8834)
+- 결과 화면: 제목 줄(`.result-top`) + 흰 카드(`.result-body`: 저장 안내 `.saved-line` → 결과 → 단추 → 보내기), 결과 줄마다 썸네일·미리 보기·인쇄·이름 고치기. 「이어서 하기」는 `NEXT_OF` 추천 4개 + 접힌 나머지. 실행한 도구는 `localStorage pe.recent`, 머리글·바닥글은 `pe.hf`에 기억한다.
 
 ## 라이브러리 (CDN)
 - `@cantoo/pdf-lib` 2.11.1 — 만들기·고치기·암호. **`@cantoo/fontkit` 2.0.12 필수** (옛 `@pdf-lib/fontkit`은 한글 글꼴 부분 집합 실패)
@@ -86,6 +97,7 @@
   - 기능별 사례: `--cases tools/cases/editor.js` (여러 개는 쉼표, `"tools/cases/*.js"`도 됨). 사례 파일은 `REG.h` 도우미와 `REG.add(cases, drags)`를 쓴다.
   - 사례 파일을 한꺼번에 이어 돌리면 앞 사례가 남긴 상태가 뒤를 막을 수 있으니 **파일마다 따로**(동시에 여러 개) 돌린다.
   - 화면 찍기: `python tools/regress.py --serve --shot out.png --tool merge --files doc5.pdf [--js "식"] [--size 390x844]` (Git Bash에서는 `--hash "#/…"`가 경로로 바뀌므로 `--tool`을 쓴다)
+- **결과 파일 검사**: `python3 tools/outputs.py --base http://127.0.0.1:<포트> --out <폴더>` (PyMuPDF 필요)
 - 맥: `tools/regress.mjs` + `tools/regress_cases.js` (StreamDeck에 딸린 node), `tools/cdp.mjs` 스크린샷
 - 브라우저 콘솔에서 `App.ctx`, `PE.state`, `PE.tools`로 상태를 볼 수 있다.
 
